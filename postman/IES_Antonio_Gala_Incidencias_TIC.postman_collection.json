@@ -1,0 +1,1066 @@
+{
+	"info": {
+		"_postman_id": "ies-antonio-gala-incidencias-tic",
+		"name": "API Gestión Incidencias TIC - IES Antonio Gala",
+		"description": "Colección completa de endpoints para la API REST de gestión de incidencias TIC del IES Antonio Gala. Incluye autenticación JWT con access/refresh tokens, gestión de incidencias, usuarios y dashboard.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8080/api",
+			"type": "string"
+		},
+		{
+			"key": "accessToken",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "refreshToken",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "userId",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "incidenciaId",
+			"value": "",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "🔐 Autenticación",
+			"description": "Endpoints de autenticación: registro, login, refresh token y logout.",
+			"item": [
+				{
+					"name": "Registrar Usuario (Profesor)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200 || pm.response.code === 201) {",
+									"    var jsonData = pm.response.json();",
+									"    pm.collectionVariables.set('accessToken', jsonData.accessToken);",
+									"    pm.collectionVariables.set('refreshToken', jsonData.refreshToken);",
+									"    pm.collectionVariables.set('userId', jsonData.id);",
+									"    pm.test('Registro exitoso', function() {",
+									"        pm.expect(jsonData.accessToken).to.not.be.empty;",
+									"        pm.expect(jsonData.refreshToken).to.not.be.empty;",
+									"        pm.expect(jsonData.tokenType).to.eql('Bearer');",
+									"    });",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nombre\": \"Juan\",\n    \"apellidos\": \"García López\",\n    \"email\": \"juan.garcia@iesgala.es\",\n    \"password\": \"Password123!\",\n    \"rol\": \"PROFESOR\",\n    \"departamento\": \"Informática\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/register",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "register"]
+						},
+						"description": "Registra un nuevo usuario con rol de profesor."
+					}
+				},
+				{
+					"name": "Registrar Usuario (Alumno)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200 || pm.response.code === 201) {",
+									"    var jsonData = pm.response.json();",
+									"    pm.test('Registro alumno exitoso', function() {",
+									"        pm.expect(jsonData.rol).to.eql('ALUMNO');",
+									"    });",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nombre\": \"María\",\n    \"apellidos\": \"Fernández Ruiz\",\n    \"email\": \"maria.fernandez@iesgala.es\",\n    \"password\": \"Password123!\",\n    \"rol\": \"ALUMNO\",\n    \"curso\": \"2º DAW\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/register",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "register"]
+						},
+						"description": "Registra un nuevo usuario con rol de alumno."
+					}
+				},
+				{
+					"name": "Login (Admin)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    var jsonData = pm.response.json();",
+									"    pm.collectionVariables.set('accessToken', jsonData.accessToken);",
+									"    pm.collectionVariables.set('refreshToken', jsonData.refreshToken);",
+									"    pm.collectionVariables.set('userId', jsonData.id);",
+									"    pm.test('Login exitoso', function() {",
+									"        pm.expect(jsonData.accessToken).to.not.be.empty;",
+									"        pm.expect(jsonData.refreshToken).to.not.be.empty;",
+									"        pm.expect(jsonData.tokenType).to.eql('Bearer');",
+									"        pm.expect(jsonData.rol).to.eql('ADMIN');",
+									"    });",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"admin@iesgala.es\",\n    \"password\": \"Admin123!\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/login",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "login"]
+						},
+						"description": "Inicia sesión con el usuario administrador por defecto. Las credenciales se establecen al iniciar la aplicación por primera vez."
+					}
+				},
+				{
+					"name": "Login (Profesor)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    var jsonData = pm.response.json();",
+									"    pm.collectionVariables.set('accessToken', jsonData.accessToken);",
+									"    pm.collectionVariables.set('refreshToken', jsonData.refreshToken);",
+									"    pm.collectionVariables.set('userId', jsonData.id);",
+									"    pm.test('Login profesor exitoso', function() {",
+									"        pm.expect(jsonData.rol).to.eql('PROFESOR');",
+									"    });",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"juan.garcia@iesgala.es\",\n    \"password\": \"Password123!\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/login",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "login"]
+						},
+						"description": "Inicia sesión con un usuario profesor previamente registrado."
+					}
+				},
+				{
+					"name": "Refresh Token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    var jsonData = pm.response.json();",
+									"    pm.collectionVariables.set('accessToken', jsonData.accessToken);",
+									"    pm.collectionVariables.set('refreshToken', jsonData.refreshToken);",
+									"    pm.test('Tokens renovados', function() {",
+									"        pm.expect(jsonData.accessToken).to.not.be.empty;",
+									"        pm.expect(jsonData.refreshToken).to.not.be.empty;",
+									"    });",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"refreshToken\": \"{{refreshToken}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/refresh-token",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "refresh-token"]
+						},
+						"description": "Renueva el par de tokens (access + refresh) utilizando un refresh token válido."
+					}
+				},
+				{
+					"name": "Logout",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Logout exitoso', function() {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+									"});",
+									"pm.collectionVariables.set('accessToken', '');",
+									"pm.collectionVariables.set('refreshToken', '');"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/auth/logout",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "logout"]
+						},
+						"description": "Cierra la sesión. El access token se añade a la blacklist de Redis y el refresh token se elimina de MongoDB."
+					}
+				}
+			]
+		},
+		{
+			"name": "📋 Incidencias",
+			"description": "CRUD completo de incidencias TIC. Incluye filtros, cambio de estado/prioridad y comentarios.",
+			"item": [
+				{
+					"name": "Crear Incidencia (Equipo)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200 || pm.response.code === 201) {",
+									"    var jsonData = pm.response.json();",
+									"    pm.collectionVariables.set('incidenciaId', jsonData.id);",
+									"    pm.test('Incidencia creada', function() {",
+									"        pm.expect(jsonData.titulo).to.not.be.empty;",
+									"        pm.expect(jsonData.estado).to.eql('ABIERTA');",
+									"        pm.expect(jsonData.tipo).to.eql('EQUIPO');",
+									"    });",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"titulo\": \"Ordenador no arranca en Aula 2.1\",\n    \"descripcion\": \"El ordenador del puesto 5 del aula 2.1 no enciende. Se ha verificado que está correctamente enchufado y el interruptor de la fuente de alimentación está en ON.\",\n    \"tipo\": \"EQUIPO\",\n    \"prioridad\": \"MEDIA\",\n    \"ubicacion\": \"Aula 2.1 - Puesto 5\",\n    \"equipoAfectado\": \"PC-AULA21-05\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/incidencias",
+							"host": ["{{baseUrl}}"],
+							"path": ["incidencias"]
+						},
+						"description": "Crea una nueva incidencia de tipo EQUIPO."
+					}
+				},
+				{
+					"name": "Crear Incidencia (Aula)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200 || pm.response.code === 201) {",
+									"    var jsonData = pm.response.json();",
+									"    pm.test('Incidencia de aula creada', function() {",
+									"        pm.expect(jsonData.tipo).to.eql('AULA');",
+									"    });",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"titulo\": \"Proyector averiado en Aula 1.3\",\n    \"descripcion\": \"El proyector del aula 1.3 muestra la imagen con rayas horizontales y se apaga de forma intermitente. Afecta a las clases de todo el grupo.\",\n    \"tipo\": \"AULA\",\n    \"prioridad\": \"ALTA\",\n    \"ubicacion\": \"Aula 1.3\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/incidencias",
+							"host": ["{{baseUrl}}"],
+							"path": ["incidencias"]
+						},
+						"description": "Crea una nueva incidencia de tipo AULA."
+					}
+				},
+				{
+					"name": "Crear Incidencia (Red)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200 || pm.response.code === 201) {",
+									"    var jsonData = pm.response.json();",
+									"    pm.test('Incidencia de red creada', function() {",
+									"        pm.expect(jsonData.tipo).to.eql('RED');",
+									"    });",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"titulo\": \"Sin conexión WiFi en planta baja\",\n    \"descripcion\": \"Desde esta mañana no hay conexión WiFi en toda la planta baja del edificio principal. Los puntos de acceso parecen encendidos pero no emiten señal.\",\n    \"tipo\": \"RED\",\n    \"prioridad\": \"CRITICA\",\n    \"ubicacion\": \"Planta baja - Edificio principal\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/incidencias",
+							"host": ["{{baseUrl}}"],
+							"path": ["incidencias"]
+						},
+						"description": "Crea una nueva incidencia de tipo RED con prioridad CRITICA."
+					}
+				},
+				{
+					"name": "Listar Todas las Incidencias",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Lista obtenida', function() {",
+									"    pm.expect(pm.response.code).to.eql(200);",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.be.an('array');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/incidencias",
+							"host": ["{{baseUrl}}"],
+							"path": ["incidencias"]
+						},
+						"description": "Lista todas las incidencias sin filtros."
+					}
+				},
+				{
+					"name": "Listar Incidencias (Filtro Estado)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/incidencias?estado=ABIERTA",
+							"host": ["{{baseUrl}}"],
+							"path": ["incidencias"],
+							"query": [
+								{
+									"key": "estado",
+									"value": "ABIERTA"
+								}
+							]
+						},
+						"description": "Lista incidencias filtradas por estado ABIERTA."
+					}
+				},
+				{
+					"name": "Listar Incidencias (Filtro Tipo)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/incidencias?tipo=EQUIPO",
+							"host": ["{{baseUrl}}"],
+							"path": ["incidencias"],
+							"query": [
+								{
+									"key": "tipo",
+									"value": "EQUIPO"
+								}
+							]
+						},
+						"description": "Lista incidencias filtradas por tipo EQUIPO."
+					}
+				},
+				{
+					"name": "Listar Incidencias (Filtro Prioridad)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/incidencias?prioridad=CRITICA",
+							"host": ["{{baseUrl}}"],
+							"path": ["incidencias"],
+							"query": [
+								{
+									"key": "prioridad",
+									"value": "CRITICA"
+								}
+							]
+						},
+						"description": "Lista incidencias filtradas por prioridad CRITICA."
+					}
+				},
+				{
+					"name": "Obtener Incidencia por ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Incidencia obtenida', function() {",
+									"    pm.expect(pm.response.code).to.eql(200);",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.id).to.not.be.empty;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/incidencias/{{incidenciaId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["incidencias", "{{incidenciaId}}"]
+						},
+						"description": "Obtiene los detalles de una incidencia por su ID."
+					}
+				},
+				{
+					"name": "Actualizar Incidencia",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"titulo\": \"Ordenador no arranca en Aula 2.1 (ACTUALIZADO)\",\n    \"descripcion\": \"El ordenador del puesto 5 del aula 2.1 no enciende. Se ha comprobado que la fuente de alimentación está dañada. Se necesita reemplazo urgente.\",\n    \"tipo\": \"EQUIPO\",\n    \"prioridad\": \"ALTA\",\n    \"ubicacion\": \"Aula 2.1 - Puesto 5\",\n    \"equipoAfectado\": \"PC-AULA21-05\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/incidencias/{{incidenciaId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["incidencias", "{{incidenciaId}}"]
+						},
+						"description": "Actualiza los datos de una incidencia existente."
+					}
+				},
+				{
+					"name": "Cambiar Estado (Admin)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Estado cambiado', function() {",
+									"    pm.expect(pm.response.code).to.eql(200);",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.estado).to.eql('EN_PROCESO');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"estado\": \"EN_PROCESO\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/incidencias/{{incidenciaId}}/estado",
+							"host": ["{{baseUrl}}"],
+							"path": ["incidencias", "{{incidenciaId}}", "estado"]
+						},
+						"description": "Cambia el estado de una incidencia. Solo disponible para administradores."
+					}
+				},
+				{
+					"name": "Cambiar Prioridad (Admin)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Prioridad cambiada', function() {",
+									"    pm.expect(pm.response.code).to.eql(200);",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.prioridad).to.eql('CRITICA');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"prioridad\": \"CRITICA\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/incidencias/{{incidenciaId}}/prioridad",
+							"host": ["{{baseUrl}}"],
+							"path": ["incidencias", "{{incidenciaId}}", "prioridad"]
+						},
+						"description": "Cambia la prioridad de una incidencia. Solo disponible para administradores."
+					}
+				},
+				{
+					"name": "Añadir Comentario",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Comentario añadido', function() {",
+									"    pm.expect(pm.response.code).to.eql(200);",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.comentarios).to.be.an('array').that.is.not.empty;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"texto\": \"He revisado el equipo y la fuente de alimentación está quemada. Necesitamos pedir una nueva. Mientras tanto, el alumno puede usar el puesto 6 que está libre.\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/incidencias/{{incidenciaId}}/comentarios",
+							"host": ["{{baseUrl}}"],
+							"path": ["incidencias", "{{incidenciaId}}", "comentarios"]
+						},
+						"description": "Añade un comentario a una incidencia existente."
+					}
+				},
+				{
+					"name": "Eliminar Incidencia (Admin)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Incidencia eliminada', function() {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/incidencias/{{incidenciaId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["incidencias", "{{incidenciaId}}"]
+						},
+						"description": "Elimina una incidencia. Solo disponible para administradores."
+					}
+				}
+			]
+		},
+		{
+			"name": "👥 Usuarios (Admin)",
+			"description": "Gestión de usuarios. Todos los endpoints requieren rol ADMIN.",
+			"item": [
+				{
+					"name": "Listar Todos los Usuarios",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Lista de usuarios obtenida', function() {",
+									"    pm.expect(pm.response.code).to.eql(200);",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.be.an('array');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/usuarios",
+							"host": ["{{baseUrl}}"],
+							"path": ["usuarios"]
+						},
+						"description": "Lista todos los usuarios registrados. Requiere rol ADMIN."
+					}
+				},
+				{
+					"name": "Obtener Usuario por ID",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/usuarios/{{userId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["usuarios", "{{userId}}"]
+						},
+						"description": "Obtiene los detalles de un usuario por su ID. Requiere rol ADMIN."
+					}
+				},
+				{
+					"name": "Actualizar Usuario",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nombre\": \"Juan Carlos\",\n    \"apellidos\": \"García López\",\n    \"email\": \"juan.garcia@iesgala.es\",\n    \"departamento\": \"Informática y Comunicaciones\",\n    \"activo\": true,\n    \"rol\": \"PROFESOR\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/usuarios/{{userId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["usuarios", "{{userId}}"]
+						},
+						"description": "Actualiza los datos de un usuario. Requiere rol ADMIN."
+					}
+				},
+				{
+					"name": "Eliminar Usuario",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Usuario eliminado', function() {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/usuarios/{{userId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["usuarios", "{{userId}}"]
+						},
+						"description": "Elimina un usuario del sistema. Requiere rol ADMIN."
+					}
+				}
+			]
+		},
+		{
+			"name": "📊 Dashboard",
+			"description": "Estadísticas y datos del dashboard.",
+			"item": [
+				{
+					"name": "Obtener Estadísticas",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Estadísticas obtenidas', function() {",
+									"    pm.expect(pm.response.code).to.eql(200);",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('totalIncidencias');",
+									"    pm.expect(jsonData).to.have.property('abiertas');",
+									"    pm.expect(jsonData).to.have.property('enProceso');",
+									"    pm.expect(jsonData).to.have.property('resueltas');",
+									"    pm.expect(jsonData).to.have.property('cerradas');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/dashboard/stats",
+							"host": ["{{baseUrl}}"],
+							"path": ["dashboard", "stats"]
+						},
+						"description": "Obtiene estadísticas generales del sistema: total de incidencias, desglose por estado, tipo y prioridad, e incidencias recientes."
+					}
+				}
+			]
+		},
+		{
+			"name": "🔒 Tests de Seguridad",
+			"description": "Tests para verificar la seguridad del sistema: acceso sin token, con token inválido, y verificación de roles.",
+			"item": [
+				{
+					"name": "Acceso Sin Token (401)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Acceso denegado sin token', function() {",
+									"    pm.expect(pm.response.code).to.eql(401);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/incidencias",
+							"host": ["{{baseUrl}}"],
+							"path": ["incidencias"]
+						},
+						"description": "Intenta acceder a un endpoint protegido sin token. Debe devolver 401."
+					}
+				},
+				{
+					"name": "Acceso Con Token Inválido (401)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Acceso denegado con token inválido', function() {",
+									"    pm.expect(pm.response.code).to.eql(401);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer token_invalido_12345"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/incidencias",
+							"host": ["{{baseUrl}}"],
+							"path": ["incidencias"]
+						},
+						"description": "Intenta acceder con un token JWT inválido. Debe devolver 401."
+					}
+				},
+				{
+					"name": "Acceso a Admin sin Rol (403)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Acceso denegado sin rol admin', function() {",
+									"    pm.expect(pm.response.code).to.eql(403);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}",
+								"description": "Usar token de un usuario NO admin (profesor/alumno)"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/usuarios",
+							"host": ["{{baseUrl}}"],
+							"path": ["usuarios"]
+						},
+						"description": "Intenta acceder al endpoint de gestión de usuarios con un usuario que NO es admin. Debe devolver 403. NOTA: Primero hacer login con un usuario profesor o alumno."
+					}
+				},
+				{
+					"name": "Verificar Token Revocado (401)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Este test debe ejecutarse DESPUÉS de hacer logout",
+									"// El token almacenado debería estar ya revocado"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Token revocado rechazado', function() {",
+									"    pm.expect(pm.response.code).to.eql(401);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}",
+								"description": "Token previamente revocado mediante logout"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/incidencias",
+							"host": ["{{baseUrl}}"],
+							"path": ["incidencias"]
+						},
+						"description": "Intenta usar un token que ha sido revocado (después de hacer logout). Redis debería tenerlo en la blacklist. Debe devolver 401."
+					}
+				}
+			]
+		},
+		{
+			"name": "📖 Documentación API",
+			"description": "Enlaces a la documentación Swagger de la API.",
+			"item": [
+				{
+					"name": "Swagger UI",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/swagger-ui.html",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8080",
+							"path": ["swagger-ui.html"]
+						},
+						"description": "Abre la interfaz Swagger UI con toda la documentación interactiva de la API."
+					}
+				},
+				{
+					"name": "OpenAPI JSON",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/v3/api-docs",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8080",
+							"path": ["v3", "api-docs"]
+						},
+						"description": "Obtiene la especificación OpenAPI en formato JSON."
+					}
+				}
+			]
+		}
+	]
+}
